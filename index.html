@@ -30,6 +30,9 @@
   <!-- Babel for JSX -->
   <script src="https://unpkg.com/@babel/standalone@8.1.5/babel.min.js"></script>
 
+  <!-- Leitor das notificações e e-mails dos bancos -->
+  <script src="leitor-bancos.js"></script>
+
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
 
@@ -825,6 +828,7 @@ function TransactionItem({ t, onEdit, onDelete }) {
     if (isPagamentoFatura) return 'Pix / Conta';
     if (t.forma_pagamento_id === 'pix') return 'Pix';
     if (t.forma_pagamento_id === 'dinheiro') return 'Dinheiro';
+    if (t.forma_pagamento_id === 'debito') return 'Débito';
     const c = data.cartoes.find(c => c.id === t.forma_pagamento_id);
     return c ? c.nome_cartao : t.forma_pagamento_id;
   }, [t, data.cartoes, isPagamentoFatura]);
@@ -906,11 +910,41 @@ function QuickAddModal({ open, onClose }) {
   const cardSel = isCard ? data.cartoes.find(c => c.id === form.forma_pagamento_id) : null;
 
   const reset = () => setForm({ valor: '', descricao: '', categoria: '', forma_pagamento_id: 'pix', data: today(), tipo: 'Débito', parcelas: 1 });
-  const handleClose = () => { reset(); onClose(); };
+  const [colando, setColando] = useState(false);
+  const [textoBanco, setTextoBanco] = useState('');
+  const [avisoLeitura, setAvisoLeitura] = useState('');
+  const [receitaLida, setReceitaLida] = useState(null);
+  const handleClose = () => { reset(); setColando(false); setTextoBanco(''); setAvisoLeitura(''); setReceitaLida(null); onClose(); };
 
   const handlePayment = (id) => {
     const willBeCard = !['pix', 'dinheiro', 'debito'].includes(id);
     setForm(f => ({ ...f, forma_pagamento_id: id, parcelas: willBeCard ? f.parcelas : 1 }));
+  };
+
+  // Lê o texto colado de uma notificação ou e-mail do banco e preenche o formulário.
+  const lerTexto = (texto) => {
+    const r = window.lerTextoDoBanco ? window.lerTextoDoBanco(texto) : null;
+    if (!r) { setAvisoLeitura('Não reconheci esse texto. Confira se copiou a notificação inteira.'); return; }
+    if (r.tipo === 'receita') { setReceitaLida(r); setAvisoLeitura(''); return; }
+    const duplicado = window.ehDuplicado(r, data.transacoes);
+    let pagamento = r.meio === 'pix' ? 'pix' : r.meio === 'debito' ? 'debito' : null;
+    if (!pagamento) {
+      const banco = (r.banco || '').toLowerCase();
+      const cartao = data.cartoes.find(c => (r.cartao_final && (c.nome_cartao || '').includes(r.cartao_final)) || (c.nome_cartao || '').toLowerCase().includes(banco));
+      pagamento = cartao ? cartao.id : data.cartoes.length === 1 ? data.cartoes[0].id : null;
+    }
+    setForm(f => ({ ...f, valor: String(r.valor), descricao: r.descricao, data: r.data, forma_pagamento_id: pagamento || f.forma_pagamento_id, hora: r.hora,
+      categoria: window.sugerirCategoria(r.descricao, data.transacoes) || f.categoria }));
+    setAvisoLeitura(duplicado ? 'Atenção: já existe um lançamento com esse valor nesse horário. Pode ser repetido.'
+      : !pagamento ? `Compra no crédito${r.cartao_final ? ` (cartão final ${r.cartao_final})` : ''}: escolha o cartão abaixo.` : '');
+    setColando(false); setTextoBanco('');
+  };
+
+  const salvarReceitaLida = () => {
+    const id = uid();
+    addItem('receitas', { id, descricao: receitaLida.descricao, valor: receitaLida.valor, categoria: 'outros', frequencia: 'Única', data_recebimento: receitaLida.data, recebido: false });
+    addItem('receitas_mes', { receita_id: id, mes: monthKey(receitaLida.data), recebido: true, valor_recebido: receitaLida.valor });
+    handleClose();
   };
 
   const handleSave = () => {
@@ -930,6 +964,7 @@ function QuickAddModal({ open, onClose }) {
         descricao: descParcela,
         valor: valorFinal,
         data: dataParcela,
+        hora: i === 0 ? form.hora : undefined,
         mes_fatura: isCard ? shiftMonth(baseFatura, i) : undefined,
         categoria: form.categoria,
         forma_pagamento_id: form.forma_pagamento_id,
@@ -975,6 +1010,35 @@ function QuickAddModal({ open, onClose }) {
           <div className="w-10 h-1 bg-slate-700 rounded-full absolute left-1/2 -translate-x-1/2 top-2" />
           <h2 className="text-base font-bold text-slate-100">Novo Gasto</h2>
           <button onClick={handleClose} className="w-8 h-8 bg-slate-800 rounded-full flex items-center justify-center"><Icon name="X" size={16} className="text-slate-400" /></button>
+        </div>
+
+        <div className="px-4 pb-3">
+          {!colando && !receitaLida && (
+            <button onClick={() => setColando(true)} className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-slate-800 text-sm text-slate-200 font-medium">
+              <Icon name="ClipboardPaste" size={15} /> Colar texto do banco
+            </button>
+          )}
+          {colando && (
+            <div className="space-y-2">
+              <textarea autoFocus rows={4} value={textoBanco} onChange={e => setTextoBanco(e.target.value)}
+                placeholder="Cole aqui a notificação do Santander ou o e-mail do Mercado Pago"
+                className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[16px] text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500" />
+              <div className="flex gap-2">
+                <button onClick={() => { setColando(false); setTextoBanco(''); }} className="flex-1 py-2.5 rounded-xl bg-slate-800 text-sm text-slate-300">Cancelar</button>
+                <button onClick={() => lerTexto(textoBanco)} disabled={!textoBanco.trim()} className="flex-1 py-2.5 rounded-xl bg-violet-600 text-white text-sm font-semibold disabled:opacity-40">Ler texto</button>
+              </div>
+            </div>
+          )}
+          {receitaLida && (
+            <div className="rounded-xl bg-emerald-500/10 p-3 space-y-2">
+              <p className="text-sm text-slate-200">Isso é um dinheiro que entrou: <span className="num font-semibold">{fmt(receitaLida.valor)}</span> em {diaCurto(receitaLida.data)}.</p>
+              <div className="flex gap-2">
+                <button onClick={() => setReceitaLida(null)} className="flex-1 py-2.5 rounded-xl bg-slate-900 text-sm text-slate-300">Cancelar</button>
+                <button onClick={salvarReceitaLida} className="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Lançar como entrada</button>
+              </div>
+            </div>
+          )}
+          {avisoLeitura && <p className="text-xs text-amber-600 mt-2">{avisoLeitura}</p>}
         </div>
 
         <div className="px-5 pb-2 text-center">
@@ -1251,7 +1315,7 @@ function DashboardScreen({ onAddTransaction, onNavigate }) {
     ...lancamentosInicioMes
       .filter(l => `${l.tipo} ${invNome(l)} investimento`.toLowerCase().includes(q))
       .map(l => ({ kind: 'inv', id: l.id, data: l.data, l })),
-  ].sort((a, b) => b.data.localeCompare(a.data));
+  ].sort((a, b) => (b.data + (b.t?.hora || '')).localeCompare(a.data + (a.t?.hora || '')));
 
   const negativo = disponivel < 0;
   const saidas = fixasMes + gastosAVista + faturaMes + Math.max(0, guardadoLiquido);
