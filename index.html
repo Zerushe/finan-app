@@ -4,7 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="description" content="FinanAPP - Controle financeiro pessoal avançado e minimalista para gerenciar receitas, despesas, cartões e investimentos." />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#f5f2ec" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FinanAPP" />
   <title>FinanAPP – Controle Financeiro</title>
 
   <!-- Tailwind CSS -->
@@ -25,28 +28,30 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
   <!-- Babel for JSX -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@8.1.5/babel.min.js"></script>
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js"></script>
 
   <script>
+    // Paleta clara e quente. Os nomes antigos (slate, violet...) foram mantidos
+    // para não precisar mexer em cada tela: só os tons mudaram.
     tailwind.config = {
-      darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', 'Inter', 'system-ui', 'sans-serif'],
+            display: ['ui-rounded', '"SF Pro Rounded"', '-apple-system', 'Inter', 'system-ui', 'sans-serif'],
+          },
           colors: {
-            brand: {
-              green: '#10b981',
-              'green-light': '#34d399',
-              'green-dark': '#059669',
-              violet: '#8b5cf6',
-              'violet-light': '#a78bfa',
-              'violet-dark': '#7c3aed',
-              blue: '#3b82f6',
-              'blue-light': '#60a5fa',
-            },
+            slate: { 50: '#14130f', 100: '#1c1b17', 200: '#2c2a25', 300: '#45423b', 400: '#6b675d', 500: '#837d71', 600: '#b3ada0', 700: '#e4dfd4', 800: '#f0ece4', 900: '#ffffff', 950: '#f5f2ec' },
+            violet: { 300: '#2f6b57', 400: '#2f6b57', 500: '#2f6b57', 600: '#1f5444', 700: '#173f33', 800: '#d6e6df', 900: '#e6f0eb' },
+            emerald: { 200: '#1f5c3c', 300: '#2a7a4f', 400: '#2a7a4f', 500: '#3a8f61', 600: '#2a7a4f', 700: '#21633f', 800: '#cfe6d8', 900: '#e3f1e8' },
+            rose: { 200: '#7a2a1d', 300: '#a1402c', 400: '#b0452e', 500: '#c0523a', 600: '#b0452e', 700: '#923a26', 800: '#ecc9bf', 900: '#f7e6e1' },
+            amber: { 300: '#8a5a0e', 400: '#96610f', 500: '#b07415', 600: '#96610f', 700: '#7a4f0c' },
+            orange: { 400: '#c0611a' }, blue: { 400: '#2f62a8', 500: '#2f62a8', 600: '#2f62a8' }, purple: { 400: '#7448a8' },
+            red: { 400: '#b0452e', 500: '#b0452e' }, green: { 400: '#3c7d3a' }, cyan: { 400: '#1f7a86' },
+            yellow: { 400: '#a07a10' }, pink: { 400: '#b0457a' }, indigo: { 400: '#4b55a8' },
           },
           animation: {
             'slide-up': 'slideUp 0.3s ease-out',
@@ -65,17 +70,19 @@
 
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    body { font-family: 'Inter', sans-serif; overscroll-behavior: none; }
+    body { overscroll-behavior: none; -webkit-font-smoothing: antialiased; }
+    .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+    .hero-num { font-family: ui-rounded, 'SF Pro Rounded', -apple-system, Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: #1e293b; }
-    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #d6d0c4; border-radius: 4px; }
     .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 16px); }
     .card-gradient { background: linear-gradient(135deg, var(--card-from), var(--card-to)); }
     .glass { background: rgba(255,255,255,0.05); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.08); }
-    .shimmer { background: linear-gradient(90deg, #1e293b 25%, #334155 50%, #1e293b 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
+    .shimmer { background: linear-gradient(90deg, #f0ece4 25%, #e4dfd4 50%, #f0ece4 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; }
     @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
     input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-    .nav-item-active svg { filter: drop-shadow(0 0 6px currentColor); }
+    
     .progress-bar { transition: width 0.5s ease; }
     .chip-active { box-shadow: 0 0 0 2px currentColor; }
     .donut-ring { transition: stroke-dasharray 0.5s ease; }
@@ -86,7 +93,7 @@
     .tab-indicator { transition: transform 0.25s cubic-bezier(0.4,0,0.2,1); }
   </style>
 </head>
-<body class="dark bg-slate-950 text-slate-100 min-h-screen">
+<body class="bg-slate-950 text-slate-100 min-h-screen">
   <div id="root"></div>
   <script type="text/babel">
 // =====================================================================
@@ -120,6 +127,15 @@ if (firebaseConfigured) {
 
 const AuthContext = createContext(null);
 const useAuth = () => useContext(AuthContext);
+// Modo demonstração: abra o app com ?demo no endereço para ver o visual com dados de exemplo.
+// Nada é lido nem salvo na sua conta nesse modo.
+const DEMO = new URLSearchParams(location.search).has('demo');
+const demoData = () => {
+  const mes = currentMonth(); const dia = Number(today().slice(8, 10));
+  const json = JSON.stringify(INITIAL_DATA).replace(/2026-10-(\d\d)/g, (_, d) => `${mes}-${String(Math.min(Number(d), dia)).padStart(2, '0')}`);
+  return normalizeData(JSON.parse(json));
+};
+
 const getCloudRef = (user) => firebaseDb.collection('usuarios').doc(user.uid).collection('dados').doc('principal');
 const emptyData = () => Object.fromEntries(Object.entries(INITIAL_DATA).map(([k, v]) => [k, Array.isArray(v) ? [] : 0]));
 
@@ -159,13 +175,13 @@ function AuthScreen() {
     } finally { setBusy(false); }
   };
   return <div className="min-h-screen flex items-center justify-center bg-slate-950 p-5">
-    <form onSubmit={submit} className="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-7 space-y-4">
-      <div className="text-center space-y-2 mb-6"><div className="text-3xl">💸</div><h1 className="text-2xl font-extrabold text-white">FinanAPP</h1><p className="text-sm text-slate-400">Seus dados financeiros sincronizados na nuvem</p></div>
-      <div><label className="text-xs text-slate-400">E-mail</label><input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full mt-1 rounded-xl bg-slate-800 border border-slate-700 text-white p-3" /></div>
-      {mode !== 'reset' && <div><label className="text-xs text-slate-400">Senha</label><input required minLength={mode === 'register' ? 6 : undefined} type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} className="w-full mt-1 rounded-xl bg-slate-800 border border-slate-700 text-white p-3" /></div>}
+    <form onSubmit={submit} className="w-full max-w-sm bg-slate-900 border border-slate-700 rounded-3xl p-7 space-y-4 shadow-sm">
+      <div className="text-center space-y-2 mb-6"><h1 className="text-2xl font-bold tracking-tight text-slate-100">FinanAPP</h1><p className="text-sm text-slate-400">Seus dados financeiros sincronizados na nuvem</p></div>
+      <div><label className="text-xs text-slate-400">E-mail</label><input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full mt-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 p-3" /></div>
+      {mode !== 'reset' && <div><label className="text-xs text-slate-400">Senha</label><input required minLength={mode === 'register' ? 6 : undefined} type="password" autoComplete={mode === 'register' ? 'new-password' : 'current-password'} value={password} onChange={e => setPassword(e.target.value)} className="w-full mt-1 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 p-3" /></div>}
       {error && <p role="alert" className="text-xs text-amber-300">{error}</p>}
-      <button disabled={busy} type="submit" className="w-full p-3 rounded-xl bg-emerald-600 text-white font-bold disabled:opacity-50">{busy ? 'Processando...' : mode === 'register' ? 'Criar conta' : mode === 'reset' ? 'Enviar e-mail de recuperação' : 'Entrar'}</button>
-      <div className="flex flex-wrap justify-center gap-3 text-xs text-violet-300">
+      <button disabled={busy} type="submit" className="w-full p-3 rounded-xl bg-violet-600 text-white font-semibold disabled:opacity-50">{busy ? 'Processando...' : mode === 'register' ? 'Criar conta' : mode === 'reset' ? 'Enviar e-mail de recuperação' : 'Entrar'}</button>
+      <div className="flex flex-wrap justify-center gap-3 text-xs text-violet-400">
         <button type="button" onClick={() => { setMode(mode === 'register' ? 'login' : 'register'); setError(''); }}>{mode === 'register' ? 'Já tenho conta' : 'Criar conta'}</button>
         <button type="button" onClick={() => { setMode(mode === 'reset' ? 'login' : 'reset'); setError(''); }}>{mode === 'reset' ? 'Voltar ao login' : 'Esqueci a senha'}</button>
       </div>
@@ -197,13 +213,14 @@ const Icon = ({ name, size = 20, className = '', strokeWidth = 1.8 }) => {
 // ─────────────────────────────────────────────
 const fmt = (v, opts = {}) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', ...opts }).format(v || 0);
 const fmtPct = (v) => `${(v || 0).toFixed(2)}%`;
-const today = () => new Date().toISOString().split('T')[0];
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 const monthKey = (d) => d.slice(0, 7);
 const currentMonth = () => today().slice(0, 7);
 const monthLabel = (ym) => {
   if (!ym) return '';
   const [y, m] = ym.split('-');
-  return new Date(+y, +m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const s = new Date(+y, +m - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
 const defaultDateForMonth = (ym) => (ym === currentMonth() ? today() : `${ym}-01`);
@@ -219,10 +236,19 @@ const shiftMonth = (ym, n) => {
   const d = new Date(y, m - 1 + n, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
+const diaCurto = (dataStr) => {
+  if (!dataStr) return '';
+  if (dataStr === today()) return 'Hoje';
+  const d = new Date(dataStr + 'T12:00:00');
+  const ontem = new Date(); ontem.setDate(ontem.getDate() - 1);
+  if (d.toDateString() === ontem.toDateString()) return 'Ontem';
+  return d.toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' }).replace('.', '').replace(' de ', ' ');
+};
 const monthShort = (ym) => {
   if (!ym) return '';
   const [y, m] = ym.split('-').map(Number);
-  return new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+  const s = new Date(y, m - 1, 1).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '');
+  return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
 const mesFatura = (dataStr, card) => {
@@ -255,11 +281,11 @@ const CATEGORIES = [
 const CAT_MAP = Object.fromEntries(CATEGORIES.map(c => [c.id, c]));
 
 const INVEST_TYPES = [
-  { id: 'reserva', label: 'Reserva de Emergência', color: '#10b981' },
-  { id: 'renda_fixa', label: 'Renda Fixa', color: '#3b82f6' },
-  { id: 'acoes', label: 'Ações', color: '#8b5cf6' },
-  { id: 'fiis', label: 'FIIs', color: '#f59e0b' },
-  { id: 'cripto', label: 'Cripto', color: '#ec4899' },
+  { id: 'reserva', label: 'Reserva de Emergência', color: '#2a7a4f' },
+  { id: 'renda_fixa', label: 'Renda Fixa', color: '#2f62a8' },
+  { id: 'acoes', label: 'Ações', color: '#7448a8' },
+  { id: 'fiis', label: 'FIIs', color: '#c08a1a' },
+  { id: 'cripto', label: 'Cripto', color: '#b0457a' },
 ];
 
 const INVEST_MAP = Object.fromEntries(INVEST_TYPES.map(t => [t.id, t]));
@@ -350,6 +376,7 @@ function AppProvider({ children }) {
 
   // Primeiro carrega do servidor, nunca grava INITIAL_DATA antes de concluir a leitura.
   useEffect(() => {
+    if (DEMO) { setData(demoData()); setCloudStatus('Modo demonstração'); return; }
     if (!user || !firebaseDb) return;
     let active = true;
     readyRef.current = false; dirtyRef.current = false; lastLocalWrite.current = null;
@@ -506,6 +533,7 @@ function AppProvider({ children }) {
   }, [data]);
 
   const computeds = useMemo(() => {
+    if (!data) return {};
     const { receitas, despesas_fixas, transacoes, cartoes, investimentos, faturas_pagas } = data;
 
     const faturasPagasSet = new Set((faturas_pagas || []).map(f => `${f.cartao_id}_${f.mes}`));
@@ -556,6 +584,33 @@ function AppProvider({ children }) {
 
     const balanco = totalReceitaRecebida - totalFixasPagas - totalEventuais - aportesNoInicio + resgatesNoInicio;
 
+    // "Posso gastar até o fim do mês": tudo que entra no mês (recebido ou ainda a receber)
+    // menos tudo que sai (contas fixas pagas ou pendentes, gastos, faturas que vencem no mês e o que foi guardado).
+    const entradasMes = receitasMes.reduce((s, r) => s + (r.registro?.recebido ? (r.registro.valor_recebido ?? r.valor) : r.valor), 0);
+    const aReceber = receitasMes.reduce((s, r) => s + (r.registro?.recebido ? 0 : r.valor), 0);
+    const fixasMes = despesasFixasMes.reduce((s, d) => s + (d.registro?.pago ? d.registro.valor_pago : d.valor), 0);
+    const fixasPendentes = despesasFixasMes.reduce((s, d) => s + (d.registro?.pago ? 0 : d.valor), 0);
+    const faturaMes = transacoesEfetivas.filter(t => t.tipo === 'Crédito').reduce((s, t) => s + t.valor, 0);
+    const gastosAVista = totalEventuais - faturaMes;
+    const guardadoLiquido = aportesNoInicio - resgatesNoInicio;
+    const disponivel = entradasMes - fixasMes - totalEventuais - guardadoLiquido;
+
+    const hoje = today();
+    const [ay, am] = selectedMonth.split('-').map(Number);
+    const diasNoMes = new Date(ay, am, 0).getDate();
+    const ehMesAtual = selectedMonth === currentMonth();
+    const diasRestantes = ehMesAtual ? diasNoMes - Number(hoje.slice(8, 10)) + 1 : (selectedMonth > currentMonth() ? diasNoMes : 0);
+    const porDia = diasRestantes > 0 ? disponivel / diasRestantes : 0;
+
+    // Gastos por categoria no mês (sem pagamentos de fatura).
+    const porCategoriaMap = {};
+    transacoesMes.filter(t => t.tipo !== 'Pagamento de Fatura').forEach(t => { porCategoriaMap[t.categoria || 'outros'] = (porCategoriaMap[t.categoria || 'outros'] || 0) + t.valor; });
+    const porCategoria = Object.entries(porCategoriaMap).map(([id, valor]) => ({ id, valor })).sort((a, b) => b.valor - a.valor);
+
+    // Compras no cartão que já caíram na fatura do mês seguinte.
+    const proximoMes = shiftMonth(selectedMonth, 1);
+    const faturaProximoMes = transacoes.filter(t => t.tipo === 'Crédito' && mesDaTransacao(t, cartoes) === proximoMes).reduce((s, t) => s + t.valor, 0);
+
     return {
       faturasPagasSet,
       receitasMes, totalReceitaPrevista, totalReceitaRecebida,
@@ -563,6 +618,8 @@ function AppProvider({ children }) {
       transacoesMes, transacoesEfetivas, totalEventuais,
       balanco, lancamentosInvestimentoMes, totalAportesMes, totalResgatesMes, totalInvestido,
       lancamentosInicioMes, aportesNoInicio, resgatesNoInicio,
+      entradasMes, aReceber, fixasMes, fixasPendentes, faturaMes, gastosAVista, guardadoLiquido, disponivel,
+      diasRestantes, porDia, ehMesAtual, porCategoria, proximoMes, faturaProximoMes,
     };
   }, [data, selectedMonth]);
 
@@ -609,25 +666,17 @@ const ProgressBar = ({ value, max, color = 'bg-emerald-500', height = 'h-2', sho
 };
 
 const Card = ({ children, className = '', onClick }) => (
-  <div onClick={onClick} className={`bg-slate-800/60 border border-slate-700/50 rounded-2xl p-4 ${onClick ? 'cursor-pointer active:scale-95 transition-transform' : ''} ${className}`}>
+  <div onClick={onClick} className={`bg-slate-900 border border-slate-700/70 rounded-2xl p-4 ${onClick ? 'cursor-pointer active:opacity-70 transition-opacity' : ''} ${className}`}>
     {children}
   </div>
 );
 
-const SummaryCard = ({ title, value, sub, subLabel, icon, color = 'text-emerald-400', bgColor = 'bg-emerald-500/10', onClick }) => (
+const SummaryCard = ({ title, value, sub, subLabel, color = 'text-slate-100', onClick }) => (
   <Card onClick={onClick}>
-    <div className="flex items-start justify-between mb-3">
-      <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">{title}</p>
-      <div className={`w-8 h-8 ${bgColor} rounded-xl flex items-center justify-center`}>
-        <Icon name={icon} size={15} className={color} />
-      </div>
-    </div>
-    <p className={`text-xl font-bold ${color} leading-none`}>{value}</p>
+    <p className="text-[13px] text-slate-400">{title}</p>
+    <p className={`num text-lg font-semibold mt-1 ${color} leading-tight`}>{value}</p>
     {sub != null && (
-      <div className="mt-2 text-xs text-slate-500 flex items-center gap-1">
-        <span className="text-slate-400">{subLabel}:</span>
-        <span className="font-medium text-slate-300">{sub}</span>
-      </div>
+      <p className="num mt-1 text-xs text-slate-500">{subLabel} {sub}</p>
     )}
   </Card>
 );
@@ -642,13 +691,13 @@ function Modal({ open, onClose, title, children, fullScreen = false }) {
 
   if (!open) return null;
   return (
-    <div className="modal-backdrop fixed inset-0 z-50 flex items-end justify-center" style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }}>
+    <div className="modal-backdrop fixed inset-0 z-50 flex items-end justify-center" style={{ background: 'rgba(28,27,23,0.35)' }}>
       <div onClick={onClose} className="absolute inset-0" />
-      <div className={`modal-content relative w-full bg-slate-900 rounded-t-3xl border border-slate-700/50 shadow-2xl overflow-hidden ${fullScreen ? 'max-h-[95vh]' : 'max-h-[90vh]'}`} style={{ maxWidth: '480px' }}>
-        <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-slate-700/50">
-          <div className="w-8 h-1 bg-slate-600 rounded-full absolute left-1/2 -translate-x-1/2 top-2" />
-          <h2 className="text-base font-semibold text-slate-100 mt-1">{title}</h2>
-          <button onClick={onClose} className="w-8 h-8 bg-slate-800 rounded-full flex items-center justify-center active:scale-95">
+      <div className={`modal-content relative w-full bg-slate-900 rounded-t-[28px] shadow-2xl overflow-hidden ${fullScreen ? 'max-h-[95vh]' : 'max-h-[90vh]'}`} style={{ maxWidth: '480px' }}>
+        <div className="w-9 h-1 bg-slate-700 rounded-full absolute left-1/2 -translate-x-1/2 top-2" />
+        <div className="flex items-center justify-between px-5 pt-5 pb-3">
+          <h2 className="text-lg font-semibold text-slate-100">{title}</h2>
+          <button onClick={onClose} aria-label="Fechar" className="w-8 h-8 bg-slate-800 rounded-full flex items-center justify-center active:opacity-60">
             <Icon name="X" size={16} className="text-slate-400" />
           </button>
         </div>
@@ -664,12 +713,12 @@ function Modal({ open, onClose, title, children, fullScreen = false }) {
 function ConfirmDialog({ open, title, message, confirmText = 'Excluir', confirmBg = 'bg-rose-600', onConfirm, onCancel }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center px-6" style={{ background: 'rgba(0,0,0,0.7)' }}>
-      <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-xs animate-scale-in">
-        {title && <h3 className="text-base font-bold text-slate-100 text-center mb-2">{title}</h3>}
+    <div className="fixed inset-0 z-[60] flex items-center justify-center px-6" style={{ background: 'rgba(28,27,23,0.35)' }}>
+      <div className="bg-slate-900 rounded-2xl p-5 w-full max-w-xs animate-scale-in shadow-2xl">
+        {title && <h3 className="text-base font-semibold text-slate-100 text-center mb-2">{title}</h3>}
         <p className="text-sm text-slate-300 text-center mb-5">{message}</p>
-        <div className="flex gap-3">
-          <button onClick={onCancel} className="flex-1 py-2.5 rounded-xl bg-slate-700 text-slate-300 text-sm font-medium">Cancelar</button>
+        <div className="flex gap-2">
+          <button onClick={onCancel} className="flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-200 text-sm font-medium">Cancelar</button>
           <button onClick={onConfirm} className={`flex-1 py-2.5 rounded-xl ${confirmBg} text-white text-sm font-semibold`}>{confirmText}</button>
         </div>
       </div>
@@ -680,13 +729,13 @@ function ConfirmDialog({ open, title, message, confirmText = 'Excluir', confirmB
 // Input field
 const Field = ({ label, children, className = '' }) => (
   <div className={className}>
-    <label className="block text-xs text-slate-400 mb-1.5 font-medium">{label}</label>
+    <label className="block text-[13px] text-slate-400 mb-1.5">{label}</label>
     {children}
   </div>
 );
 
 const Input = ({ className = '', ...props }) => (
-  <input {...props} className={`w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-1 focus:ring-violet-500/30 ${className}`} />
+  <input {...props} className={`w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-500/15 ${className}`} />
 );
 
 const Select = ({ className = '', children, ...props }) => (
@@ -707,7 +756,7 @@ function DonutChart({ data: segments, size = 160, strokeWidth = 24 }) {
   return (
     <div className="relative inline-flex items-center justify-center" style={{ width: size, height: size }}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)' }}>
-        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#1e293b" strokeWidth={strokeWidth} />
+        <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="#efebe3" strokeWidth={strokeWidth} />
         {segments.map((seg, i) => {
           const pct = total > 0 ? seg.value / total : 0;
           const dash = pct * circumference;
@@ -737,16 +786,17 @@ function DonutChart({ data: segments, size = 160, strokeWidth = 24 }) {
 // MONTH SELECTOR
 // ─────────────────────────────────────────────
 function MonthSelector({ value, onChange }) {
-  const prev = () => { const [y, m] = value.split('-').map(Number); const d = new Date(y, m - 2); onChange(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`); };
-  const next = () => { const [y, m] = value.split('-').map(Number); const d = new Date(y, m); onChange(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`); };
+  const isCurrent = value === currentMonth();
   return (
-    <div className="flex items-center gap-2">
-      <button onClick={prev} className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center active:scale-90">
-        <Icon name="ChevronLeft" size={14} className="text-slate-400" />
+    <div className="flex items-center gap-1">
+      <button onClick={() => onChange(shiftMonth(value, -1))} aria-label="Mês anterior" className="w-8 h-8 rounded-full flex items-center justify-center active:bg-slate-800">
+        <Icon name="ChevronLeft" size={16} className="text-slate-400" />
       </button>
-      <span className="text-sm font-semibold text-slate-200 capitalize min-w-[120px] text-center">{monthLabel(value)}</span>
-      <button onClick={next} className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center active:scale-90">
-        <Icon name="ChevronRight" size={14} className="text-slate-400" />
+      <button onClick={() => onChange(currentMonth())} className="text-sm font-medium text-slate-200 min-w-[112px] text-center">
+        {isCurrent ? 'Este mês' : monthLabel(value)}
+      </button>
+      <button onClick={() => onChange(shiftMonth(value, 1))} aria-label="Próximo mês" className="w-8 h-8 rounded-full flex items-center justify-center active:bg-slate-800">
+        <Icon name="ChevronRight" size={16} className="text-slate-400" />
       </button>
     </div>
   );
@@ -756,16 +806,9 @@ function MonthSelector({ value, onChange }) {
 // CATEGORY ICON
 // ─────────────────────────────────────────────
 function CatIcon({ catId, size = 16, customIcon, customColor }) {
-  if (customIcon) {
-    return (
-      <div className="w-8 h-8 rounded-xl bg-slate-700/60 flex items-center justify-center flex-shrink-0">
-        <Icon name={customIcon} size={size} className={customColor || 'text-emerald-400'} />
-      </div>
-    );
-  }
-  const cat = CAT_MAP[catId] || { icon: 'Circle', color: 'text-slate-400' };
+  const cat = customIcon ? { icon: customIcon, color: customColor || 'text-emerald-400' } : (CAT_MAP[catId] || { icon: 'Circle', color: 'text-slate-400' });
   return (
-    <div className="w-8 h-8 rounded-xl bg-slate-700/60 flex items-center justify-center flex-shrink-0">
+    <div className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center flex-shrink-0">
       <Icon name={cat.icon} size={size} className={cat.color} />
     </div>
   );
@@ -790,7 +833,7 @@ function TransactionItem({ t, onEdit, onDelete }) {
   const isCreditoEfetivoPaga = t.tipo === 'Crédito' && computeds.faturasPagasSet.has(`${t.forma_pagamento_id}_${mesTransacao}`);
 
   return (
-    <div className={`flex items-center gap-3 py-3 border-b border-slate-700/30 last:border-0 ${isCreditoEfetivoPaga ? 'opacity-60' : ''}`}>
+    <div className={`flex items-center gap-3 py-3 border-b border-slate-700/60 last:border-0 ${isCreditoEfetivoPaga ? 'opacity-60' : ''}`}>
       <CatIcon catId={t.categoria} customIcon={isPagamentoFatura ? 'CheckCircle2' : null} customColor={isPagamentoFatura ? 'text-emerald-400' : null} />
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
@@ -799,17 +842,17 @@ function TransactionItem({ t, onEdit, onDelete }) {
           {isCreditoEfetivoPaga && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-slate-400 flex-shrink-0">Fatura Coberta</span>}
         </div>
         <p className="text-xs text-slate-500">
-          {new Date(t.data + 'T12:00:00').toLocaleDateString('pt-BR')} · {pmLabel}
+          {diaCurto(t.data)} · {pmLabel}
           {!isPagamentoFatura && mesTransacao !== monthKey(t.data) && ` · fatura de ${monthShort(mesTransacao)}`}
         </p>
       </div>
       <div className="text-right flex-shrink-0">
-        <p className={`text-sm font-semibold ${isPagamentoFatura ? 'text-emerald-400' : t.tipo === 'Crédito' ? (isCreditoEfetivoPaga ? 'text-slate-400 line-through' : 'text-violet-400') : 'text-rose-400'}`}>
+        <p className={`num text-sm font-semibold ${isPagamentoFatura ? 'text-emerald-400' : isCreditoEfetivoPaga ? 'text-slate-400 line-through' : 'text-slate-100'}`}>
           -{fmt(t.valor)}
         </p>
         <div className="flex gap-1 justify-end mt-1">
-          {!isPagamentoFatura && <button onClick={() => onEdit(t)} className="text-slate-600 hover:text-slate-400 active:scale-90"><Icon name="Pencil" size={12} /></button>}
-          <button onClick={() => onDelete(t.id)} className="text-slate-600 hover:text-rose-400 active:scale-90"><Icon name="Trash2" size={12} /></button>
+          {!isPagamentoFatura && <button onClick={() => onEdit(t)} aria-label="Editar" className="p-1 text-slate-600 active:text-slate-400"><Icon name="Pencil" size={13} /></button>}
+          <button onClick={() => onDelete(t.id)} aria-label="Excluir" className="p-1 text-slate-600 active:text-rose-400"><Icon name="Trash2" size={13} /></button>
         </div>
       </div>
     </div>
@@ -829,13 +872,13 @@ function InstallmentSelector({ value, onChange }) {
   const options = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 18, 24];
   return (
     <div>
-      <p className="text-xs text-slate-500 mb-1.5 font-medium uppercase tracking-wide">Parcelas</p>
+      <p className="text-xs text-slate-500 mb-1.5 font-medium ">Parcelas</p>
       <div className="flex flex-wrap gap-1.5">
         {options.map(n => (
           <button key={n} onClick={() => onChange(n)}
             className={`w-10 h-9 rounded-lg text-xs font-bold transition-all active:scale-90 ${
               value === n
-                ? 'bg-violet-600 text-white shadow-md shadow-violet-900/40'
+                ? 'bg-violet-600 text-white '
                 : 'bg-slate-800 text-slate-400 border border-slate-700'
             }`}>
             {n === 1 ? '1x' : `${n}x`}
@@ -925,9 +968,9 @@ function QuickAddModal({ open, onClose }) {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center" style={{ background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(6px)' }}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center" style={{ background: 'rgba(28,27,23,0.35)' }}>
       <div onClick={handleClose} className="absolute inset-0" />
-      <div className="modal-content relative w-full bg-slate-900 rounded-t-3xl border-t border-slate-700/50 shadow-2xl overflow-y-auto" style={{ maxWidth: '480px', maxHeight: '95vh' }}>
+      <div className="modal-content relative w-full bg-slate-900 rounded-t-3xl border-t border-slate-700/70 shadow-2xl overflow-y-auto" style={{ maxWidth: '480px', maxHeight: '95vh' }}>
         <div className="flex items-center justify-between px-5 pt-5 pb-3">
           <div className="w-10 h-1 bg-slate-700 rounded-full absolute left-1/2 -translate-x-1/2 top-2" />
           <h2 className="text-base font-bold text-slate-100">Novo Gasto</h2>
@@ -935,7 +978,7 @@ function QuickAddModal({ open, onClose }) {
         </div>
 
         <div className="px-5 pb-2 text-center">
-          <div className="text-4xl font-black text-slate-100 tracking-tight min-h-[48px]">
+          <div className="text-4xl font-semibold text-slate-100 tracking-tight min-h-[48px]">
             {form.valor ? fmt(totalValor) : <span className="text-slate-600">R$ 0,00</span>}
           </div>
           {valorParcela && (
@@ -954,7 +997,7 @@ function QuickAddModal({ open, onClose }) {
         </div>
 
         <div className="px-4 pb-3">
-          <p className="text-xs text-slate-500 mb-2 font-medium uppercase tracking-wide">Categoria</p>
+          <p className="text-xs text-slate-500 mb-2 font-medium ">Categoria</p>
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map(cat => (
               <button key={cat.id} onClick={() => setForm(f => ({ ...f, categoria: cat.id }))}
@@ -968,7 +1011,7 @@ function QuickAddModal({ open, onClose }) {
         </div>
 
         <div className="px-4 pb-3">
-          <p className="text-xs text-slate-500 mb-2 font-medium uppercase tracking-wide">Pagamento</p>
+          <p className="text-xs text-slate-500 mb-2 font-medium ">Pagamento</p>
           <div className="flex gap-2 flex-wrap">
             {paymentOptions.map(pm => (
               <button key={pm.id} onClick={() => handlePayment(pm.id)}
@@ -988,7 +1031,7 @@ function QuickAddModal({ open, onClose }) {
         )}
 
         <div className="px-4 pb-3">
-          <p className="text-xs text-slate-500 mb-1.5 font-medium uppercase tracking-wide">Data da Compra</p>
+          <p className="text-xs text-slate-500 mb-1.5 font-medium ">Data da Compra</p>
           <input type="date" value={form.data} onChange={e => setForm(f => ({ ...f, data: e.target.value }))}
             className="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-violet-500" />
           {isCard && cardSel && form.data && (
@@ -1012,7 +1055,7 @@ function QuickAddModal({ open, onClose }) {
 
         <div className="px-4 pb-8 pt-2 safe-bottom">
           <button onClick={handleSave} disabled={!form.valor || !form.categoria}
-            className="w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-white font-bold text-base active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-emerald-900/30">
+            className="w-full py-3.5 rounded-2xl bg-violet-600 text-white font-bold text-base active:scale-95 transition-transform disabled:opacity-40 disabled:cursor-not-allowed shadow-lg shadow-emerald-900/30">
             {isCard && form.parcelas > 1
               ? `Parcelar em ${form.parcelas}x · ${fmt(parseFloat((totalValor/form.parcelas).toFixed(2)))}/mês`
               : 'Registrar Gasto'
@@ -1166,16 +1209,16 @@ function TransactionModal({ open, onClose, item }) {
 function InvestmentFeedItem({ l, nome, onDelete }) {
   const isAporte = l.tipo === 'aporte';
   return (
-    <div className="flex items-center gap-3 py-3 border-b border-slate-700/30 last:border-0">
-      <div className="w-8 h-8 rounded-xl bg-violet-500/15 flex items-center justify-center flex-shrink-0">
+    <div className="flex items-center gap-3 py-3 border-b border-slate-700/60 last:border-0">
+      <div className="w-9 h-9 rounded-full bg-slate-800 flex items-center justify-center flex-shrink-0">
         <Icon name="PiggyBank" size={16} className="text-violet-400" />
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-slate-200 truncate">{isAporte ? 'Aporte' : 'Resgate'} · {nome}</p>
-        <p className="text-xs text-slate-500">{new Date(l.data + 'T12:00:00').toLocaleDateString('pt-BR')} · Investimentos</p>
+        <p className="text-xs text-slate-500">{diaCurto(l.data)} · Investimentos</p>
       </div>
       <div className="text-right flex-shrink-0">
-        <p className={`text-sm font-semibold ${isAporte ? 'text-violet-400' : 'text-emerald-400'}`}>{isAporte ? '-' : '+'}{fmt(l.valor)}</p>
+        <p className={`num text-sm font-semibold ${isAporte ? 'text-slate-100' : 'text-emerald-400'}`}>{isAporte ? '-' : '+'}{fmt(l.valor)}</p>
         <div className="flex gap-1 justify-end mt-1">
           <button onClick={() => onDelete(l.id)} className="text-slate-600 hover:text-rose-400 active:scale-90"><Icon name="Trash2" size={12} /></button>
         </div>
@@ -1187,11 +1230,13 @@ function InvestmentFeedItem({ l, nome, onDelete }) {
 function DashboardScreen({ onAddTransaction, onNavigate }) {
   const { data, computeds, selectedMonth, setSelectedMonth, deleteItem, removeLancamentoInvestimento } = useApp();
   const {
-    totalReceitaPrevista, totalReceitaRecebida, totalFixasPrevisto, totalFixasPagas, totalEventuais, balanco,
-    totalAportesMes, totalResgatesMes, totalInvestido, transacoesMes, lancamentosInicioMes, aportesNoInicio, resgatesNoInicio,
+    transacoesMes, lancamentosInicioMes,
+    entradasMes, aReceber, fixasMes, fixasPendentes, faturaMes, gastosAVista, guardadoLiquido, disponivel,
+    diasRestantes, porDia, ehMesAtual, porCategoria, proximoMes, faturaProximoMes,
   } = computeds;
 
   const [search, setSearch] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
   const [editTx, setEditTx] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [deletingInvId, setDeletingInvId] = useState(null);
@@ -1208,73 +1253,126 @@ function DashboardScreen({ onAddTransaction, onNavigate }) {
       .map(l => ({ kind: 'inv', id: l.id, data: l.data, l })),
   ].sort((a, b) => b.data.localeCompare(a.data));
 
-  const isPositive = balanco >= 0;
-  const guardadoNoMes = aportesNoInicio - resgatesNoInicio;
-  const liquidoMes = totalAportesMes - totalResgatesMes;
+  const negativo = disponivel < 0;
+  const saidas = fixasMes + gastosAVista + faturaMes + Math.max(0, guardadoLiquido);
+  const pctComprometido = entradasMes > 0 ? Math.min(100, (saidas / entradasMes) * 100) : (saidas > 0 ? 100 : 0);
+  const passado = !ehMesAtual && selectedMonth < currentMonth();
+  const tituloHero = passado ? 'Sobrou neste mês' : 'Você pode gastar até o fim do mês';
+  const dataHoje = (d => d.charAt(0).toUpperCase() + d.slice(1))(new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }));
+  const maxCat = porCategoria[0]?.valor || 0;
+
+  const Linha = ({ label, detalhe, valor, sinal = '-', forte = false, onClick }) => (
+    <button onClick={onClick} disabled={!onClick} className="w-full flex items-center justify-between py-3 border-b border-slate-700/60 last:border-0 text-left">
+      <div className="min-w-0">
+        <p className={`text-[15px] ${forte ? 'font-semibold text-slate-100' : 'text-slate-200'}`}>{label}</p>
+        {detalhe && <p className="text-xs text-slate-500 mt-0.5">{detalhe}</p>}
+      </div>
+      <div className="flex items-center gap-1 flex-shrink-0">
+        <p className={`num text-[15px] ${forte ? 'font-semibold text-slate-100' : 'text-slate-300'}`}>{sinal === '+' ? '' : sinal === '-' && valor > 0 ? '− ' : ''}{fmt(Math.abs(valor))}</p>
+        {onClick && <Icon name="ChevronRight" size={14} className="text-slate-600" />}
+      </div>
+    </button>
+  );
 
   return (
-    <div className="pb-28 px-4 pt-4 space-y-5">
-      <div className="flex items-start justify-between">
-        <div>
-          <p className="text-slate-400 text-sm">Olá, bem-vindo 👋</p>
-          <h1 className="text-xl font-bold text-slate-100">Visão geral</h1>
-        </div>
+    <div className="pb-28 px-4 pt-3 space-y-6">
+      <div className="flex items-center justify-between">
+        <p className="text-[13px] text-slate-400">{ehMesAtual ? dataHoje : monthLabel(selectedMonth)}</p>
         <MonthSelector value={selectedMonth} onChange={setSelectedMonth} />
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <SummaryCard title="Receita do Mês" value={fmt(totalReceitaRecebida)} sub={fmt(totalReceitaPrevista)} subLabel="Previsto" icon="TrendingUp" color="text-emerald-400" bgColor="bg-emerald-500/10" />
-        <SummaryCard title="Despesas Fixas" value={fmt(totalFixasPagas)} sub={fmt(totalFixasPrevisto)} subLabel="Total" icon="Receipt" color="text-amber-400" bgColor="bg-amber-500/10" />
-        <SummaryCard title="Gastos Eventuais" value={fmt(totalEventuais)} sub={transacoesMes.length} subLabel="Transações" icon="ShoppingBag" color="text-rose-400" bgColor="bg-rose-500/10" />
-        <SummaryCard title="Guardado" value={fmt(totalInvestido)} sub={`${liquidoMes >= 0 ? '+' : '-'}${fmt(Math.abs(liquidoMes))}`} subLabel="No mês" icon="PiggyBank" color="text-violet-400" bgColor="bg-violet-500/10" onClick={() => onNavigate('investments')} />
-        <Card className="col-span-2">
-          <div className="flex items-start justify-between mb-3">
-            <p className="text-xs text-slate-400 font-medium uppercase tracking-wide">Balanço</p>
-            <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${isPositive ? 'bg-emerald-500/10' : 'bg-rose-500/10'}`}>
-              <Icon name={isPositive ? 'TrendingUp' : 'TrendingDown'} size={15} className={isPositive ? 'text-emerald-400' : 'text-rose-400'} />
-            </div>
+      {/* Número principal */}
+      <section className="pt-2">
+        <p className="text-[15px] text-slate-400">{tituloHero}</p>
+        <p className={`hero-num text-[44px] leading-[1.05] font-semibold mt-1 ${negativo ? 'text-rose-500' : 'text-slate-100'}`}>
+          {negativo ? '− ' : ''}{fmt(Math.abs(disponivel))}
+        </p>
+        <p className="text-sm text-slate-400 mt-2">
+          {negativo
+            ? 'Os gastos e contas do mês já passam do que entra. Vale segurar o que não for essencial.'
+            : diasRestantes > 0
+              ? <>Dá <span className="num font-semibold text-slate-200">{fmt(porDia)}</span> por dia {ehMesAtual ? `nos ${diasRestantes} dias que faltam` : 'ao longo do mês'}.</>
+              : 'Mês encerrado.'}
+        </p>
+        <div className="mt-4">
+          <div className="h-2 rounded-full bg-slate-700/70 overflow-hidden">
+            <div className={`progress-bar h-2 rounded-full ${pctComprometido >= 100 ? 'bg-rose-500' : pctComprometido >= 85 ? 'bg-amber-500' : 'bg-violet-600'}`} style={{ width: `${pctComprometido}%` }} />
           </div>
-          <p className={`text-xl font-bold leading-none ${isPositive ? 'text-emerald-400' : 'text-rose-400'}`}>{fmt(balanco)}</p>
-          <p className="text-xs text-slate-500 mt-2">
-            {isPositive ? 'Superávit ✓' : 'Déficit ⚠️'}
-            {guardadoNoMes !== 0 && ` · já considera ${fmt(Math.abs(guardadoNoMes))} ${guardadoNoMes > 0 ? 'guardados' : 'resgatados'} em investimentos`}
-          </p>
-        </Card>
-      </div>
-
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-sm font-bold text-slate-200">Transações Recentes</h2>
-          <button onClick={onAddTransaction} className="text-xs text-violet-400 font-semibold">+ Nova</button>
+          <p className="text-xs text-slate-500 mt-1.5 num">{pctComprometido.toFixed(0)}% do que entra no mês já está comprometido</p>
         </div>
+      </section>
 
-        <div className="relative mb-3">
-          <Icon name="Search" size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+      {/* De onde vem o número */}
+      <section>
+        <h2 className="text-[13px] text-slate-400 mb-2 px-1">Como chegamos nesse valor</h2>
+        <Card className="py-0">
+          <Linha label="Entra no mês" sinal="+" valor={entradasMes} detalhe={aReceber > 0 ? `${fmt(aReceber)} ainda a receber` : 'Tudo recebido'} onClick={() => onNavigate('fixed')} />
+          <Linha label="Contas fixas" valor={fixasMes} detalhe={fixasPendentes > 0 ? `${fmt(fixasPendentes)} ainda a pagar` : fixasMes > 0 ? 'Todas pagas' : null} onClick={() => onNavigate('fixed')} />
+          <Linha label="Gastos no Pix, débito e dinheiro" valor={gastosAVista} />
+          <Linha label="Fatura do cartão" valor={faturaMes} detalhe={faturaMes > 0 ? 'Compras que vencem neste mês' : null} onClick={() => onNavigate('cards')} />
+          {guardadoLiquido !== 0 && <Linha label={guardadoLiquido > 0 ? 'Guardado em investimentos' : 'Resgatado de investimentos'} sinal={guardadoLiquido > 0 ? '-' : '+'} valor={guardadoLiquido} onClick={() => onNavigate('investments')} />}
+          <Linha label={negativo ? 'Falta' : 'Sobra'} sinal="" valor={disponivel} forte />
+        </Card>
+        {faturaProximoMes > 0 && (
+          <p className="text-xs text-slate-500 mt-2 px-1">
+            Você já tem <span className="num font-medium text-slate-300">{fmt(faturaProximoMes)}</span> no cartão para a fatura de {monthShort(proximoMes)}.
+          </p>
+        )}
+      </section>
+
+      {/* Para onde foi */}
+      {porCategoria.length > 0 && (
+        <section>
+          <h2 className="text-[13px] text-slate-400 mb-2 px-1">Para onde foi o dinheiro</h2>
+          <Card className="space-y-3">
+            {porCategoria.slice(0, 6).map(c => {
+              const cat = CAT_MAP[c.id] || { label: c.id, icon: 'Circle', color: 'text-slate-400' };
+              return (
+                <div key={c.id}>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="flex items-center gap-2 text-slate-200"><Icon name={cat.icon} size={14} className={cat.color} />{cat.label}</span>
+                    <span className="num text-slate-300">{fmt(c.valor)}</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-slate-800 mt-1.5 overflow-hidden">
+                    <div className="progress-bar h-1.5 rounded-full bg-slate-400" style={{ width: `${maxCat > 0 ? (c.valor / maxCat) * 100 : 0}%` }} />
+                  </div>
+                </div>
+              );
+            })}
+          </Card>
+        </section>
+      )}
+
+      {/* Lançamentos */}
+      <section>
+        <div className="flex items-center justify-between mb-2 px-1">
+          <h2 className="text-[13px] text-slate-400">Lançamentos</h2>
+          <div className="flex items-center gap-3">
+            <button onClick={() => { setShowSearch(v => !v); setSearch(''); }} aria-label="Buscar" className="text-slate-400"><Icon name="Search" size={16} /></button>
+            <button onClick={onAddTransaction} className="text-[13px] text-violet-400 font-semibold">Adicionar</button>
+          </div>
+        </div>
+        {showSearch && (
           <input
+            autoFocus
             value={search}
             onChange={e => setSearch(e.target.value)}
-            placeholder="Buscar transações..."
-            className="w-full bg-slate-800/60 border border-slate-700/50 rounded-xl pl-8 pr-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500"
+            placeholder="Buscar por descrição ou categoria"
+            className="w-full mb-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-violet-500"
           />
-        </div>
-
-        <Card className="divide-y-0 p-0 overflow-hidden">
-          <div className="px-4">
-            {feed.length === 0 ? (
-              <div className="py-8 text-center text-slate-500 text-sm">
-                <Icon name="Inbox" size={32} className="mx-auto mb-2 text-slate-700" />
-                Nenhuma transação neste período
-              </div>
+        )}
+        <Card className="py-0">
+          {feed.length === 0 ? (
+            <div className="py-8 text-center text-slate-500 text-sm">Nenhum lançamento neste mês</div>
+          ) : (
+            feed.slice(0, 30).map(item => item.kind === 'tx' ? (
+              <TransactionItem key={item.id} t={item.t} onEdit={setEditTx} onDelete={setDeletingId} />
             ) : (
-              feed.slice(0, 20).map(item => item.kind === 'tx' ? (
-                <TransactionItem key={item.id} t={item.t} onEdit={setEditTx} onDelete={setDeletingId} />
-              ) : (
-                <InvestmentFeedItem key={item.id} l={item.l} nome={invNome(item.l)} onDelete={setDeletingInvId} />
-              ))
-            )}
-          </div>
+              <InvestmentFeedItem key={item.id} l={item.l} nome={invNome(item.l)} onDelete={setDeletingInvId} />
+            ))
+          )}
         </Card>
-      </div>
+      </section>
 
       <TransactionModal open={!!editTx} onClose={() => setEditTx(null)} item={editTx} />
       <ConfirmDialog open={!!deletingId} message="Excluir esta transação?" onConfirm={() => { deleteItem('transacoes', deletingId); setDeletingId(null); }} onCancel={() => setDeletingId(null)} />
@@ -1391,15 +1489,15 @@ function CreditCardsScreen() {
     <div className="pb-28 pt-4">
       <div className="px-4 mb-4 flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-bold text-slate-100">Cartões de Crédito</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Cartões</h1>
           <p className="text-xs text-slate-500">Gestão de limites e faturas por mês</p>
         </div>
-        <button onClick={() => setShowAdd(true)} className="px-3 py-1.5 bg-violet-600/20 border border-violet-500/30 text-violet-400 rounded-xl text-xs font-semibold">+ Novo Cartão</button>
+        <button onClick={() => setShowAdd(true)} className="px-3 py-1.5 bg-slate-100 text-slate-950 rounded-full text-xs font-semibold">+ Novo Cartão</button>
       </div>
 
       <div className="px-4 mb-4">
         <div className="bg-slate-800/80 border border-slate-700/60 rounded-2xl p-2.5 flex items-center justify-between">
-          <span className="text-xs font-semibold text-slate-400 uppercase tracking-wide">Mês da Fatura:</span>
+          <span className="text-xs font-semibold text-slate-400 ">Mês da Fatura:</span>
           <MonthSelector value={selectedMonth} onChange={setSelectedMonth} />
         </div>
       </div>
@@ -1412,23 +1510,23 @@ function CreditCardsScreen() {
             return (
               <div key={c.id} onClick={() => setSelectedCardIdx(i)}
                 className="snap-center flex-shrink-0 w-72 rounded-2xl p-5 cursor-pointer relative overflow-hidden transition-all active:scale-95"
-                style={{ background: `linear-gradient(135deg, ${c.cor_identificadora}dd, ${c.cor_identificadora}88)`, border: selectedCardIdx === i ? '2px solid rgba(255,255,255,0.4)' : '2px solid transparent' }}>
-                <div className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, white, transparent)', transform: 'translate(30%,-30%)' }} />
+                style={{ background: c.cor_identificadora, border: selectedCardIdx === i ? '2px solid rgba(255,255,255,0.4)' : '2px solid transparent' }}>
+                
                 
                 <div className="flex justify-between items-start mb-6">
                   <div>
-                    <p className="text-white/70 text-xs font-medium uppercase tracking-wider">{c.bandeira}</p>
+                    <p className="text-white/70 text-xs font-medium ">{c.bandeira}</p>
                     <p className="text-white font-bold text-base mt-0.5">{c.nome_cartao}</p>
                   </div>
                   <div className="flex items-center gap-1">
-                    {cardPaga && <span className="text-[10px] bg-emerald-500/80 text-white font-bold px-2 py-0.5 rounded-full">Paga ✓</span>}
+                    {cardPaga && <span className="text-[10px] bg-emerald-500/80 text-white font-bold px-2 py-0.5 rounded-full">Paga</span>}
                     <Icon name="CreditCard" size={24} className="text-white/60" />
                   </div>
                 </div>
 
                 <div className="mb-3">
                   <p className="text-white/60 text-xs mb-1">Limite Usado (Total)</p>
-                  <p className="text-white font-black text-2xl">{fmt(c.limite_usado)}</p>
+                  <p className="text-white font-semibold text-2xl">{fmt(c.limite_usado)}</p>
                 </div>
 
                 <div className="h-1.5 bg-white/20 rounded-full overflow-hidden mb-1">
@@ -1454,11 +1552,11 @@ function CreditCardsScreen() {
       {card && (
         <div className="px-4 space-y-4">
           
-          <Card className="border-violet-500/30 bg-gradient-to-b from-slate-800/90 to-slate-800/60">
+          <Card>
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2">
                 <Icon name="Receipt" size={18} className="text-violet-400" />
-                <h3 className="text-sm font-bold text-slate-100 capitalize">Fatura de {monthLabel(selectedMonth)}</h3>
+                <h3 className="text-sm font-bold text-slate-100">Fatura de {monthLabel(selectedMonth)}</h3>
               </div>
               {isPaga ? (
                 <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
@@ -1474,7 +1572,7 @@ function CreditCardsScreen() {
             <div className="my-3 flex items-baseline justify-between">
               <div>
                 <p className="text-xs text-slate-400">Valor da Fatura no Mês</p>
-                <p className={`text-2xl font-black ${isPaga ? 'text-emerald-400' : totalFaturaMes > 0 ? 'text-violet-300' : 'text-slate-400'}`}>
+                <p className={`text-2xl font-semibold ${isPaga ? 'text-emerald-400' : totalFaturaMes > 0 ? 'text-violet-300' : 'text-slate-400'}`}>
                   {fmt(isPaga ? regPaga?.valor_pago || totalFaturaMes : totalFaturaMes)}
                 </p>
               </div>
@@ -1498,7 +1596,7 @@ function CreditCardsScreen() {
               ) : totalFaturaMes > 0 ? (
                 <button
                   onClick={() => setConfirmPay({ cartao: card, mes: selectedMonth, valor: totalFaturaMes })}
-                  className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-emerald-500 text-white text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-lg shadow-emerald-950/40"
+                  className="w-full py-3 rounded-xl bg-violet-600 text-white text-sm font-bold flex items-center justify-center gap-2 active:scale-95 transition-transform shadow-lg shadow-emerald-950/40"
                 >
                   <Icon name="CheckCircle2" size={16} />
                   Pagar Fatura do Mês ({fmt(totalFaturaMes)})
@@ -1544,7 +1642,7 @@ function CreditCardsScreen() {
           <div>
             <h3 className="text-sm font-bold text-slate-200 mb-3 flex items-center justify-between">
               <span>Compras nesta Fatura</span>
-              <span className="text-xs font-normal text-slate-400 capitalize">{monthLabel(selectedMonth)}</span>
+              <span className="text-xs font-normal text-slate-400">{monthLabel(selectedMonth)}</span>
             </h3>
             <Card className="p-0 overflow-hidden">
               <div className="px-4">
@@ -1552,7 +1650,7 @@ function CreditCardsScreen() {
                   <div className="py-6 text-center text-slate-500 text-sm">Nenhuma compra registrada nesta fatura</div>
                 ) : (
                   cardMonthTx.map(t => (
-                    <div key={t.id} className="flex items-center gap-3 py-3 border-b border-slate-700/30 last:border-0">
+                    <div key={t.id} className="flex items-center gap-3 py-3 border-b border-slate-700/60 last:border-0">
                       <CatIcon catId={t.categoria} />
                       <div className="flex-1 min-w-0">
                         <p className="text-sm font-medium text-slate-200 truncate">{t.descricao}</p>
@@ -1833,11 +1931,11 @@ function FixedExpenseMonthModal({ open, onClose, item, entry, month }) {
 function DeleteRecurringDialog({ open, message, monthName, onThisMonth, onAll, onCancel }) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center px-6" style={{ background: 'rgba(0,0,0,0.7)' }}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center px-6" style={{ background: 'rgba(28,27,23,0.35)' }}>
       <div className="bg-slate-800 border border-slate-700 rounded-2xl p-6 w-full max-w-xs animate-scale-in">
         <p className="text-sm text-slate-300 text-center mb-5">{message}</p>
         <div className="space-y-2">
-          <button onClick={onThisMonth} className="w-full py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold capitalize">Só em {monthName}</button>
+          <button onClick={onThisMonth} className="w-full py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold">Só em {monthName}</button>
           <button onClick={onAll} className="w-full py-2.5 rounded-xl bg-rose-600/20 border border-rose-500/30 text-rose-400 text-sm font-semibold">Em todos os meses</button>
           <button onClick={onCancel} className="w-full py-2.5 rounded-xl bg-slate-700 text-slate-300 text-sm font-medium">Cancelar</button>
         </div>
@@ -1911,11 +2009,11 @@ function FixedExpensesScreen() {
     <div className="pb-28 pt-4 px-4">
       <div className="flex items-center justify-between mb-5">
         <div>
-          <h1 className="text-lg font-bold text-slate-100">Receitas e despesas</h1>
-          <p className="text-xs text-slate-500 capitalize mt-0.5">{monthLabel(selectedMonth)}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Contas e receitas</h1>
+          <p className="text-xs text-slate-500 mt-0.5">{monthLabel(selectedMonth)}</p>
         </div>
         <button onClick={() => setModal({ kind: tab === 'despesas' ? 'despesa' : 'receita', item: null })}
-          className="px-3 py-1.5 bg-violet-600/20 border border-violet-500/30 text-violet-400 rounded-xl text-xs font-semibold">
+          className="px-3 py-1.5 bg-slate-100 text-slate-950 rounded-full text-xs font-semibold">
           + {tab === 'despesas' ? 'Nova despesa' : 'Nova receita'}
         </button>
       </div>
@@ -1924,7 +2022,7 @@ function FixedExpensesScreen() {
         <MonthSelector value={selectedMonth} onChange={setSelectedMonth} />
       </div>
 
-      <div className="relative bg-slate-800/60 rounded-xl p-1 flex mb-5 border border-slate-700/50">
+      <div className="relative bg-slate-800/60 rounded-xl p-1 flex mb-5 border border-slate-700/70">
         <div className="absolute inset-y-1 bg-slate-700 rounded-lg transition-all duration-200" style={{ width: 'calc(50% - 4px)', left: tab === 'despesas' ? '4px' : 'calc(50%)' }} />
         <button onClick={() => setTab('despesas')} className={`relative flex-1 py-2 text-sm font-semibold rounded-lg z-10 transition-colors ${tab === 'despesas' ? 'text-amber-400' : 'text-slate-500'}`}>
           Despesas
@@ -2080,7 +2178,7 @@ function AporteModal({ open, onClose, investimento }) {
         <div className="flex rounded-xl overflow-hidden border border-slate-700">
           {['aporte','resgate'].map(t => (
             <button key={t} onClick={() => setTipo(t)}
-              className={`flex-1 py-2.5 text-sm font-semibold transition-colors capitalize ${tipo === t ? (t === 'aporte' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'bg-slate-800 text-slate-400'}`}>{t.charAt(0).toUpperCase() + t.slice(1)}</button>
+              className={`flex-1 py-2.5 text-sm font-semibold transition-colors ${tipo === t ? (t === 'aporte' ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white') : 'bg-slate-800 text-slate-400'}`}>{t.charAt(0).toUpperCase() + t.slice(1)}</button>
           ))}
         </div>
         <Field label="Valor (R$)">
@@ -2124,8 +2222,8 @@ function InvestmentsScreen() {
   return (
     <div className="pb-28 pt-4 px-4">
       <div className="flex items-center justify-between mb-5">
-        <h1 className="text-lg font-bold text-slate-100">Investimentos</h1>
-        <button onClick={() => setShowAdd(true)} className="px-3 py-1.5 bg-violet-600/20 border border-violet-500/30 text-violet-400 rounded-xl text-xs font-semibold">+ Novo</button>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Investimentos</h1>
+        <button onClick={() => setShowAdd(true)} className="px-3 py-1.5 bg-slate-100 text-slate-950 rounded-full text-xs font-semibold">+ Novo</button>
       </div>
 
       <div className="mb-4"><MonthSelector value={selectedMonth} onChange={setSelectedMonth} /></div>
@@ -2135,10 +2233,9 @@ function InvestmentsScreen() {
         <Card><p className="text-xs text-slate-400 mb-1">Resgates no mês</p><p className="text-base font-bold text-rose-400">{fmt(computeds.totalResgatesMes)}</p></Card>
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl p-5 mb-5" style={{ background: 'linear-gradient(135deg, #1e1b4b, #0f172a)', border: '1px solid rgba(139,92,246,0.25)' }}>
-        <div className="absolute top-0 right-0 w-32 h-32 rounded-full opacity-10" style={{ background: 'radial-gradient(circle, #8b5cf6, transparent)', transform: 'translate(30%,-30%)' }} />
-        <p className="text-xs text-slate-400 uppercase tracking-widest mb-1">Patrimônio Investido</p>
-        <p className="text-3xl font-black text-white mb-2">{fmt(totalInvestido)}</p>
+      <div className="rounded-3xl p-5 mb-5 bg-slate-900 border border-slate-700">
+        <p className="text-sm text-slate-400 mb-1">Patrimônio investido</p>
+        <p className="hero-num text-3xl font-semibold text-slate-100 mb-2">{fmt(totalInvestido)}</p>
         <div className="flex gap-3 text-xs">
           <div className="flex items-center gap-1"><Icon name="TrendingUp" size={12} className="text-emerald-400" /><span className="text-emerald-400 font-semibold">+{fmt(rendimentoTotal)}/mês estimado</span></div>
         </div>
@@ -2183,7 +2280,7 @@ function InvestmentsScreen() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="text-base font-black text-slate-100">{fmt(inv.valor_atual)}</p>
+                  <p className="text-base font-semibold text-slate-100">{fmt(inv.valor_atual)}</p>
                   <p className={`text-xs font-semibold ${isPos ? 'text-emerald-400' : 'text-rose-400'}`}>{isPos ? '+' : ''}{fmtPct(inv.rentabilidade_mensal)}/mês</p>
                 </div>
               </div>
@@ -2200,7 +2297,7 @@ function InvestmentsScreen() {
               <div className="flex items-center justify-between">
                 <div className="flex gap-2">
                   <button onClick={() => setAportando(inv)}
-                    className="px-3 py-1.5 bg-emerald-600/20 border border-emerald-500/30 text-emerald-400 text-xs font-semibold rounded-lg active:scale-95">
+                    className="px-3 py-1.5 bg-slate-800 text-slate-100 text-xs font-semibold rounded-full active:scale-95">
                     Aporte/Resgate
                   </button>
                   <button onClick={() => setEditInv(inv)} className="px-3 py-1.5 bg-slate-700/50 text-slate-400 text-xs font-semibold rounded-lg active:scale-95">
@@ -2227,7 +2324,7 @@ function InvestmentsScreen() {
                 const nome = investimentos.find(i => i.id === l.investimento_id)?.nome || l.investimento_nome || 'Investimento';
                 const isAporte = l.tipo === 'aporte';
                 return (
-                  <div key={l.id} className="flex items-center gap-3 py-3 border-b border-slate-700/30 last:border-0">
+                  <div key={l.id} className="flex items-center gap-3 py-3 border-b border-slate-700/60 last:border-0">
                     <div className={`w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 ${isAporte ? 'bg-emerald-500/10' : 'bg-rose-500/10'}`}>
                       <Icon name={isAporte ? 'ArrowUpRight' : 'ArrowDownLeft'} size={15} className={isAporte ? 'text-emerald-400' : 'text-rose-400'} />
                     </div>
@@ -2276,7 +2373,7 @@ function SettingsScreen() {
 
   return (
     <div className="pb-28 pt-4 px-4 space-y-5">
-      <h1 className="text-lg font-bold text-slate-100">Configurações</h1>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-100">Ajustes</h1>
       <Card><h3 className="text-sm font-bold mb-2">Conta e sincronização</h3><p className="text-xs text-slate-300 break-all">{user?.email}</p><p className="text-xs text-emerald-400 mt-2">{cloudStatus}</p>{cloudError && <p className="text-xs text-rose-400 mt-2">{cloudError}</p>}{localLegacy && <button className="mt-3 w-full rounded-xl bg-slate-700 p-3 text-sm" onClick={migrateLocal}>Importar dados antigos do navegador</button>}<button onClick={() => firebaseAuth.signOut()} className="mt-3 w-full rounded-xl bg-rose-900/40 border border-rose-800 text-rose-200 p-3 text-sm font-semibold">Sair da conta</button></Card>
 
       <Card>
@@ -2285,7 +2382,7 @@ function SettingsScreen() {
           <Input type="number" step="0.01" value={saldo} onChange={e => setSaldo(e.target.value)} placeholder="0,00" />
         </Field>
         <button onClick={handleSaveSaldo} className={`mt-3 w-full py-2.5 rounded-xl text-sm font-semibold transition-all active:scale-95 ${saved ? 'bg-emerald-600 text-white' : 'bg-violet-600 text-white'}`}>
-          {saved ? '✓ Salvo!' : 'Atualizar Saldo'}
+          {saved ? 'Salvo' : 'Atualizar Saldo'}
         </button>
       </Card>
 
@@ -2349,11 +2446,8 @@ function SettingsScreen() {
       </Card>
 
       <div className="text-center pt-2 pb-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-violet-600 to-emerald-600 flex items-center justify-center mx-auto mb-2">
-          <Icon name="Wallet" size={22} className="text-white" />
-        </div>
-        <p className="text-sm font-bold text-slate-200">FinanAPP</p>
-        <p className="text-xs text-slate-500">v1.1.0 · Controle Financeiro Pessoal</p>
+                <p className="text-sm font-bold text-slate-200">FinanAPP</p>
+        <p className="text-xs text-slate-500">v2.0 · Controle financeiro pessoal</p>
         <p className="text-xs text-slate-600 mt-1">Dados sincronizados no Firebase Firestore</p>
       </div>
     </div>
@@ -2364,11 +2458,11 @@ function SettingsScreen() {
 // BOTTOM NAVIGATION
 // ─────────────────────────────────────────────
 const NAV_ITEMS = [
-  { id: 'dashboard', icon: 'LayoutDashboard', label: 'Início' },
+  { id: 'dashboard', icon: 'House', label: 'Início' },
   { id: 'cards', icon: 'CreditCard', label: 'Cartões' },
-  { id: 'fixed', icon: 'Receipt', label: 'Receitas' },
+  { id: 'fixed', icon: 'CalendarDays', label: 'Contas' },
   { id: 'investments', icon: 'TrendingUp', label: 'Investir' },
-  { id: 'settings', icon: 'Settings', label: 'Config' },
+  { id: 'settings', icon: 'Settings', label: 'Ajustes' },
 ];
 
 function BottomNav({ active, onNavigate, onQuickAdd }) {
@@ -2376,22 +2470,15 @@ function BottomNav({ active, onNavigate, onQuickAdd }) {
   const rightItems = [NAV_ITEMS[2], NAV_ITEMS[3], NAV_ITEMS[4]];
   return (
     <div className="fixed bottom-0 left-0 right-0 z-40 flex justify-center">
-      <div className="w-full max-w-lg bg-slate-900/95 border-t border-slate-700/50 safe-bottom" style={{ backdropFilter: 'blur(20px)' }}>
-        <div className="flex items-center justify-around px-1 pt-2 pb-1 relative">
+      <div className="w-full max-w-lg border-t border-slate-700/70 safe-bottom" style={{ background: 'rgba(245,242,236,0.92)', backdropFilter: 'blur(20px)', WebkitBackdropFilter: 'blur(20px)' }}>
+        <div className="flex items-center justify-around px-1 pt-2 pb-1">
           {leftItems.map(item => (
             <NavButton key={item.id} item={item} active={active === item.id} onClick={() => onNavigate(item.id)} />
           ))}
-
-          <div className="flex flex-col items-center -mt-6 relative z-10">
-            <button onClick={onQuickAdd}
-              id="fab-quick-add"
-              className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-xl active:scale-90 transition-transform"
-              style={{ background: 'linear-gradient(135deg, #059669, #10b981)', boxShadow: '0 4px 24px rgba(16,185,129,0.4)' }}>
-              <Icon name="Plus" size={26} className="text-white" strokeWidth={2.5} />
-            </button>
-            <span className="text-[10px] text-slate-500 mt-1.5 font-medium">Lançar</span>
-          </div>
-
+          <button onClick={onQuickAdd} id="fab-quick-add" aria-label="Lançar gasto"
+            className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center active:scale-90 transition-transform shadow-lg">
+            <Icon name="Plus" size={24} className="text-slate-950" strokeWidth={2.2} />
+          </button>
           {rightItems.map(item => (
             <NavButton key={item.id} item={item} active={active === item.id} onClick={() => onNavigate(item.id)} />
           ))}
@@ -2403,9 +2490,9 @@ function BottomNav({ active, onNavigate, onQuickAdd }) {
 
 function NavButton({ item, active, onClick }) {
   return (
-    <button onClick={onClick} className={`flex flex-col items-center gap-1 px-3 py-1 rounded-xl transition-colors ${active ? 'nav-item-active' : ''}`}>
-      <Icon name={item.icon} size={20} className={active ? 'text-violet-400' : 'text-slate-500'} />
-      <span className={`text-[10px] font-medium ${active ? 'text-violet-400' : 'text-slate-600'}`}>{item.label}</span>
+    <button onClick={onClick} className="flex flex-col items-center gap-0.5 px-2.5 py-1 min-w-[52px]">
+      <Icon name={item.icon} size={21} strokeWidth={active ? 2.2 : 1.7} className={active ? 'text-slate-100' : 'text-slate-500'} />
+      <span className={`text-[10px] ${active ? 'text-slate-100 font-semibold' : 'text-slate-500 font-medium'}`}>{item.label}</span>
     </button>
   );
 }
@@ -2415,6 +2502,7 @@ function NavButton({ item, active, onClick }) {
 // ─────────────────────────────────────────────
 function App() {
   const { user, authLoading } = useAuth();
+  if (DEMO) return <FinancialApp />;
   if (authLoading) return <div className="min-h-screen bg-slate-950 text-slate-300 flex items-center justify-center">Verificando login...</div>;
   if (!firebaseConfigured || firebaseInitError) return <div className="min-h-screen bg-slate-950 text-slate-200 p-8"><h1 className="font-bold text-xl">Configuração do Firebase necessária</h1><p className="mt-3 text-sm">Edite o objeto FIREBASE_CONFIG no início do HTML com as credenciais do app web do Firebase Console.</p>{firebaseInitError && <p className="text-rose-400 mt-3">{firebaseInitError}</p>}</div>;
   if (!user) return <AuthScreen />;
@@ -2437,6 +2525,7 @@ function FinancialApp() {
     <AppProvider>
       <div className="min-h-screen bg-slate-950 max-w-lg mx-auto relative">
         <div className="h-safe-top" style={{ height: 'env(safe-area-inset-top, 0px)' }} />
+        {DEMO && <div className="mx-4 mt-2 rounded-xl bg-amber-500/10 text-amber-700 text-xs px-3 py-2">Modo demonstração: dados de exemplo, nada é salvo.</div>}
 
         <div className="overflow-y-auto" style={{ minHeight: '100vh' }}>
           {screenMap[screen]}
